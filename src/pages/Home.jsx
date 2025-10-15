@@ -1,58 +1,88 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getProducts } from "../services/api";
 import ProductCard from "../components/ProductCard";
 import HeroCarousel from "../components/HeroCarousel";
 
-export default function Home() {
-  const [items, setItems] = useState([]);
+export default function Home({ search = "", category = "All" }) {
+  const [products, setProducts] = useState([]);
+  const [filtered, setFiltered] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const featuredRef = useRef(null);
+
   useEffect(() => {
-    getProducts().then(setItems);
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        const data = await getProducts();
+        setProducts(data);
+        setFiltered(data);
+      } catch (err) {
+        setError("Failed to load products. Please try again later.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      filterProducts();
+    }, 250); // Debounce filter
+    return () => clearTimeout(timer);
+  }, [category, search, products]);
+
+  const filterProducts = () => {
+    let result = products;
+
+    if (category !== "All") {
+      result = result.filter((p) =>
+        p.category.toLowerCase().includes(category.toLowerCase())
+      );
+    }
+
+    if (search.trim() !== "") {
+      const query = search.toLowerCase();
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(query) ||
+          p.category.toLowerCase().includes(query)
+      );
+    }
+
+    setFiltered(result);
+  };
+
+  const handleStartShopping = () =>
+    featuredRef.current?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* ===== Hero Section ===== */}
-      <section className="relative py-20 text-center bg-gradient-to-b from-blue-50 to-white">
-        <div className="max-w-3xl mx-auto fade-in">
-          <h1 className="text-5xl font-extrabold leading-tight text-gray-900">
-            Shop Smarter, <span className="text-blue-600">Live Better</span>
-          </h1>
-          <p className="mt-4 text-lg text-gray-600">
-            Discover premium electronics, books, fashion, and more — all in one place.
-          </p>
-          <div className="mt-8">
-            <button className="px-8 py-3 text-sm font-medium text-white transition bg-blue-600 rounded-full hover:bg-blue-700">
-              Start Shopping
-            </button>
-          </div>
-        </div>
-      </section>
+      <HeroCarousel onStartShopping={handleStartShopping} />
 
-      {/* ===== Featured Products ===== */}
-      <section className="px-6 py-12 mx-auto max-w-7xl">
+      <section ref={featuredRef} className="px-6 py-12 mx-auto max-w-7xl">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold text-gray-900">Featured Products</h2>
-          <a href="#" className="text-sm font-medium text-blue-600 hover:underline">
-            View all
-          </a>
+          <button className="text-blue-600 hover:underline">View All</button>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {items.map((p) => (
-            <ProductCard key={p.id} p={p} />
-          ))}
-        </div>
-      </section>
-
-      {/* ===== Call to Action ===== */}
-      <section className="py-16 mt-12 text-center text-white bg-gradient-to-r from-blue-600 to-blue-500 rounded-t-3xl">
-        <h2 className="mb-3 text-3xl font-bold">Join Amazin+ Community</h2>
-        <p className="mb-6 text-blue-100">
-          Get exclusive discounts, faster checkout, and personalized recommendations.
-        </p>
-        <button className="px-6 py-3 font-semibold text-blue-600 transition bg-white rounded-full hover:bg-blue-50">
-          Create a Free Account
-        </button>
+        {loading ? (
+          <div className="py-10 text-center text-gray-500">Loading...</div>
+        ) : error ? (
+          <div className="py-10 text-center text-red-500">{error}</div>
+        ) : filtered.length === 0 ? (
+          <div className="py-10 text-center text-gray-500">
+            No products found for "<b>{search}</b>"
+          </div>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-4">
+            {filtered.slice(0, 8).map((p) => (
+              <ProductCard key={p.id} p={p} />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

@@ -1,16 +1,47 @@
 import { createContext, useContext, useMemo, useState } from "react";
-const Ctx = createContext();
-export function CartProvider({children}){
+
+// Create the context
+const CartContext = createContext();
+
+// CartProvider component
+export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
-  const add = (p, qty=1)=>{
-    setItems(prev=>{
-      const i = prev.find(x=>x.id===p.id);
-      return i ? prev.map(x=> x.id===p.id ? {...x, qty:x.qty+qty} : x) : [...prev, {...p, qty}];
+
+  // Add item to cart
+  const add = (product, qty = 1) => {
+    setItems((prev) => {
+      const existingItem = prev.find((item) => item.id === product.id);
+      if (existingItem) {
+        return prev.map((item) =>
+          item.id === product.id ? { ...item, qty: item.qty + qty } : item
+        );
+      }
+      return [...prev, { ...product, qty }];
     });
   };
-  const remove = id => setItems(prev => prev.filter(x=>x.id!==id));
-  const clear = ()=> setItems([]);
-  const subtotal = useMemo(()=> items.reduce((s,i)=> s + i.price*i.qty, 0), [items]);
-  return <Ctx.Provider value={{items, add, remove, clear, subtotal}}>{children}</Ctx.Provider>;
+
+  // Remove item from cart
+  const remove = (id) => setItems((prev) => prev.filter((item) => item.id !== id));
+
+  // Clear all items from cart
+  const clear = () => setItems([]);
+
+  // Calculate subtotal
+  const subtotal = useMemo(
+    () => items.reduce((sum, item) => sum + item.price * item.qty, 0),
+    [items]
+  );
+
+  // Provide context values
+  return (
+    <CartContext.Provider value={{ items, add, remove, clear, subtotal }}>
+      {children}
+    </CartContext.Provider>
+  );
 }
-export const useCart = ()=> useContext(Ctx);
+
+// Custom hook to use the cart context
+export const useCart = () => useContext(CartContext);
+
+// Default export for the context
+export default CartContext;
