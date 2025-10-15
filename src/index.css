@@ -1,11 +1,76 @@
-
+/* ---------------------------------------------
+   🌐 Base Imports
+--------------------------------------------- */
 @import "tailwindcss";
 
-/* Optional: base font and color setup for Amazon-like UI */
+/* ---------------------------------------------
+   🧱 Global Styles
+--------------------------------------------- */
+
+/* Smooth, modern base colors */
 body {
-  @apply bg-gray-100 text-gray-900 font-sans;
+  @apply font-sans antialiased text-gray-900 bg-gray-50;
+  font-family: 'Inter', sans-serif;
+  scroll-behavior: smooth;
 }
 
+/* Links */
 a {
-  @apply text-blue-600 hover:underline;
+  @apply text-blue-600 transition-colors duration-200 hover:text-blue-700;
+}
+
+/* Headings - consistent vertical rhythm */
+h1, h2, h3, h4, h5, h6 {
+  @apply font-bold text-gray-900;
+}
+
+/* Container defaults */
+section {
+  @apply scroll-mt-16;
+}
+
+/* ---------------------------------------------
+   ✨ Animations
+--------------------------------------------- */
+
+/* Hero carousel slide animation */
+@keyframes slide {
+  0%, 100% { transform: translateX(0); }
+  33% { transform: translateX(-100%); }
+  66% { transform: translateX(-200%); }
+}
+.animate-slide {
+  animation: slide 18s infinite ease-in-out;
+}
+
+/* Fade-in utility */
+@layer utilities {
+  .fade-in {
+    animation: fadeIn 0.6s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* ---------------------------------------------
+   🌈 Scrollbar (Optional, modern look)
+--------------------------------------------- */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: rgba(107, 114, 128, 0.4); /* gray-500/40 */
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(37, 99, 235, 0.6); /* blue-600/60 */
 }

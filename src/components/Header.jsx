@@ -1,56 +1,80 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Search, ShoppingCart, User } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 
-export default function Header(){
+export default function Header() {
   const { items } = useCart();
   const { user, logout } = useAuth();
-  const nav = useNavigate();
+  const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-40">
-      {/* top bar */}
-      <div className="bg-[#131921] text-white">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-4 py-3">
-          <Link to="/" className="text-2xl font-semibold tracking-wide">amazon</Link>
+    <header className="sticky top-0 z-50 shadow-sm bg-white/90 backdrop-blur-md">
+      {/* Top bar */}
+      <div className="flex items-center justify-between px-6 py-3 mx-auto max-w-7xl">
+        {/* Logo */}
+        <Link
+          to="/"
+          className="text-2xl font-extrabold tracking-tight text-blue-600 transition hover:opacity-80"
+        >
+          amazin<span className="text-gray-900">+</span>
+        </Link>
 
-          {/* search */}
-          <div className="flex-1 flex">
-            <input className="w-full rounded-l-md px-3 py-2 text-black" placeholder="Search Amazon"/>
-            <button className="bg-amber-400 text-black px-4 rounded-r-md">Search</button>
-          </div>
+        {/* Search bar */}
+        <div className="flex-1 hidden mx-6 md:flex">
+          <input
+            className="w-full px-4 py-2 text-gray-700 border border-gray-300 rounded-l-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            placeholder="Search for products, brands, and more..."
+          />
+          <button className="px-4 text-white transition bg-blue-600 rounded-r-full hover:bg-blue-700">
+            <Search size={18} />
+          </button>
+        </div>
 
-          {/* account + cart */}
-          <div className="flex items-center gap-6 text-sm">
-            {user ? (
-              <button onClick={()=>{logout(); nav("/");}} className="hover:underline">
-                Hello, {user.email.split("@")[0]} (Sign out)
-              </button>
-            ) : (
-              <NavLink to="/login" className="hover:underline">Hello, sign in</NavLink>
-            )}
-            <NavLink to="/cart" className="relative">
-              Cart
-              {items.length>0 && (
-                <span className="absolute -top-2 -right-3 bg-amber-400 text-black text-xs w-5 h-5 rounded-full grid place-items-center">
-                  {items.length}
-                </span>
-              )}
+        {/* User & Cart */}
+        <div className="flex items-center gap-6 text-sm text-gray-700">
+          {user ? (
+            <button
+              onClick={() => {
+                logout();
+                navigate("/");
+              }}
+              className="flex items-center gap-1 transition hover:text-blue-600"
+            >
+              <User size={18} />
+              <span>{user.email.split("@")[0]}</span>
+            </button>
+          ) : (
+            <NavLink to="/login" className="flex items-center gap-1 transition hover:text-blue-600">
+              <User size={18} />
+              <span>Sign In</span>
             </NavLink>
-          </div>
+          )}
+
+          <NavLink to="/cart" className="relative transition hover:text-blue-600">
+            <ShoppingCart size={22} />
+            {items.length > 0 && (
+              <span className="absolute grid w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full -top-2 -right-2 place-items-center">
+                {items.length}
+              </span>
+            )}
+          </NavLink>
         </div>
       </div>
 
-      {/* sub bar */}
-      <div className="bg-[#232f3e] text-gray-200">
-        <div className="max-w-7xl mx-auto px-4 py-2 text-sm flex gap-4">
-          <button className="hover:underline">All</button>
-          <button className="hover:underline">Deals</button>
-          <button className="hover:underline">Electronics</button>
-          <button className="hover:underline">Computers</button>
-          <button className="hover:underline">Books</button>
+      {/* Category Bar */}
+      <nav className="border-t border-gray-200 bg-gradient-to-r from-blue-50 to-white">
+        <div className="flex justify-center gap-8 py-2 mx-auto text-sm font-medium text-gray-700 max-w-7xl">
+          {["All", "Deals", "Tech", "Fashion", "Books", "Home"].map((c) => (
+            <button
+              key={c}
+              className="transition-colors duration-200 hover:text-blue-600"
+            >
+              {c}
+            </button>
+          ))}
         </div>
-      </div>
+      </nav>
     </header>
   );
 }

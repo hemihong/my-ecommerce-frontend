@@ -1,17 +1,24 @@
+import { ShoppingCart } from "lucide-react";
 import { Link } from "react-router-dom";
 
-export default function ProductCard({ p }){
+export default function ProductCard({ p }) {
   return (
-    <div className="border rounded-lg p-3 bg-white hover:shadow transition">
-      <a href={p.link} target="_blank" rel="noreferrer">
-        <img src={p.image} alt={p.name} className="h-44 w-full object-contain mb-3"/>
-      </a>
-      <Link to={`/product/${p.id}`} className="font-medium line-clamp-2 hover:underline">{p.name}</Link>
-      <div className="mt-2 font-semibold">$ {p.price.toFixed(2)}</div>
-      <div className="text-xs text-gray-500 mb-3">⭐ {p.rating} • {p.category}</div>
-      <Link to={`/product/${p.id}`} className="w-full inline-flex items-center justify-center rounded-md border px-4 py-2 text-sm bg-amber-400 border-amber-500">
-        View & Add
-      </Link>
-    </div>
+    <div className="p-4 transition-all bg-white border border-gray-100 rounded-2xl hover:-translate-y-1 hover:shadow-lg">
+  <img src={p.image} alt={p.name} className="object-contain w-full h-48 mb-3" />
+  <Link
+    to={`/product/${p.id}`}
+    className="block font-semibold text-gray-900 transition hover:text-primary line-clamp-2"
+  >
+    {p.name}
+  </Link>
+  <div className="mt-1 text-sm text-gray-500">⭐ {p.rating} • {p.category}</div>
+  <div className="mt-2 text-lg font-bold text-gray-800">${p.price.toFixed(2)}</div>
+  <Link
+    to={`/product/${p.id}`}
+    className="py-2 mt-3 font-medium text-center text-white transition rounded-md bg-primary hover:bg-blue-700"
+  >
+    Add to Cart
+  </Link>
+</div>
   );
 }

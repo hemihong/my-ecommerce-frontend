@@ -1,8 +1,15 @@
-/** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        brand: {
+          blue: "#2563eb", // main accent
+          dark: "#111827",
+          light: "#f9fafb",
+        },
+      },
+    },
   },
-  presets: [require("@tailwindcss/postcss/preset")], // ✅ this line is new for v4
+  presets: [require("@tailwindcss/postcss/preset")],
 };

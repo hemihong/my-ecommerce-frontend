@@ -9,23 +9,23 @@ export default function ProductDetail(){
   const { add } = useCart();
 
   useEffect(()=>{ getProductById(id).then(setP); },[id]);
-  if(!p) return <div className="max-w-7xl mx-auto px-4 py-10">Loading...</div>;
+  if(!p) return <div className="px-4 py-10 mx-auto max-w-7xl">Loading...</div>;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10 grid md:grid-cols-2 gap-8">
-      <div className="bg-white p-6 rounded-lg border">
+    <div className="grid gap-8 px-4 py-10 mx-auto max-w-7xl md:grid-cols-2">
+      <div className="p-6 bg-white border rounded-lg">
         <a href={p.link} target="_blank" rel="noreferrer">
-          <img src={p.image} alt={p.name} className="h-96 w-full object-contain"/>
+          <img src={p.image} alt={p.name} className="object-contain w-full h-96"/>
         </a>
       </div>
       <div>
-        <h1 className="text-2xl font-semibold mb-2">{p.name}</h1>
-        <div className="text-sm text-gray-500 mb-2">⭐ {p.rating} • {p.category}</div>
-        <div className="text-3xl font-bold mb-4">$ {p.price.toFixed(2)}</div>
+        <h1 className="mb-2 text-2xl font-semibold">{p.name}</h1>
+        <div className="mb-2 text-sm text-gray-500">⭐ {p.rating} • {p.category}</div>
+        <div className="mb-4 text-3xl font-bold">$ {p.price.toFixed(2)}</div>
         <p className="mb-6 text-gray-700">{p.description}</p>
         <div className="flex gap-3">
-          <button onClick={()=>add(p,1)} className="inline-flex items-center justify-center rounded-md border px-4 py-2 text-sm bg-amber-400 border-amber-500">Add to Cart</button>
-          <a href={p.link} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center rounded-md border px-4 py-2 text-sm">View on Amazon</a>
+          <button onClick={()=>add(p,1)} className="inline-flex items-center justify-center px-4 py-2 text-sm border rounded-md bg-amber-400 border-amber-500">Add to Cart</button>
+          <a href={p.link} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center px-4 py-2 text-sm border rounded-md">View on Amazon</a>
         </div>
       </div>
     </div>
